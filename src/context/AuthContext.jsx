@@ -3,8 +3,12 @@ import { createContext, useState, useEffect, useContext } from 'react';
 import PropTypes from 'prop-types';
 import { getOrCreateUser } from '../services/service';
 import netlifyIdentity from 'netlify-identity-widget';
+import { toast } from 'react-toastify';
 
 const AuthContext = createContext(null);
+
+//& module-lvl alias: stable ref, so init effect below has no missing dep
+const identityWidget = netlifyIdentity;
 
 export function AuthProvider({ children }) {
   const [netlifyUser, setNetlifyUser] = useState(null);
@@ -12,9 +16,17 @@ export function AuthProvider({ children }) {
   const [isReady, setIsReady] = useState(false);
   const [identityReady, setIdentityReady] = useState(false); //~ widget init state
 
-  const identityWidget = netlifyIdentity;
-
   useEffect(() => {
+    //~ link id user to its airtable record; failed lookup used to be unhandled promise rejection
+    const linkUserRecord = async ({ id: netlifyId, email }) => {
+      try {
+        const recordId = await getOrCreateUser(netlifyId, email);
+        setUserRecordId(recordId);
+      } catch (error) {
+        console.error('link user record failed:', error);
+        toast.error('Signed in, but your saved data could not be loaded. Please refresh.');
+      }
+    };
     //~ only init once & set global fr compatibility
     window.netlifyIdentity = identityWidget;
     identityWidget.on('init', async user => {
@@ -22,16 +34,12 @@ export function AuthProvider({ children }) {
       setIsReady(true);
       if (user) {
         setNetlifyUser(user);
-        const { id: netlifyId, email } = user;
-        const recordId = await getOrCreateUser(netlifyId, email);
-        setUserRecordId(recordId);
+        await linkUserRecord(user);
       }
     });
     identityWidget.on('login', async user => {
       setNetlifyUser(user);
-      const { id: netlifyId, email } = user;
-      const recordId = await getOrCreateUser(netlifyId, email);
-      setUserRecordId(recordId);
+      await linkUserRecord(user);
       identityWidget.close();
     });
     identityWidget.on('logout', () => {
@@ -49,12 +57,8 @@ export function AuthProvider({ children }) {
   //~ only open modal if widget is ready
   const login = () => {
     if (!identityReady) {
-      if (typeof window !== 'undefined' && window.toast) {
-        window.toast.error('Auth widget still loading, please wait.');
-      } else if (typeof window !== 'undefined') {
-        //~ fallback using alert
-        alert('Auth widget still loading, please wait.');
-      }
+      //~ window.toast never existed, so this always fell through to blocking alert(): use app's toast instead
+      toast.error('Auth widget still loading, please wait.');
       return;
     }
     identityWidget.open();
@@ -73,11 +77,11 @@ AuthProvider.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export default AuthContext;
