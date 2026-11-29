@@ -172,7 +172,7 @@ export default function CompetitionDetail() {
 
   //& handle team click
   const handleTeamClick = (teamId) => {
-    navigate(`/team/${teamId}`);
+    navigate(`/football/team/${teamId}`);
   };
   
   if (error) {

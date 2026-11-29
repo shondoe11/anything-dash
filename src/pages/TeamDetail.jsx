@@ -300,7 +300,7 @@ export default function TeamDetail() {
                                 <tr key={match.id}>
                                   <td>{formatMatchDate(match.utcDate)}</td>
                                   <td>
-                                    <Link to={`/competition/${match.competition.id}`}>
+                                    <Link to={`/football/competition/${match.competition.code ?? match.competition.id}`}>
                                       {match.competition.name}
                                     </Link>
                                   </td>

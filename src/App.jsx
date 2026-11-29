@@ -1,6 +1,7 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { Container } from 'react-bootstrap';
 import Navbar from './components/Layout/Navbar';
+import ErrorBoundary from './components/ErrorBoundary';
 import Dashboard from './pages/Dashboard';
 import TodoPage from './pages/TodoPage';
 import WeatherPage from './pages/WeatherPage';
@@ -9,6 +10,7 @@ import CryptoPage from './pages/CryptoPage';
 import CryptoDetail from './pages/CryptoDetail';
 import FootballPage from './pages/FootballPage';
 import CompetitionDetail from './pages/CompetitionDetail';
+import TeamDetail from './pages/TeamDetail';
 import AnimePage from './pages/AnimePage';
 import AnimeDetail from './pages/AnimeDetail';
 import HomePage from './pages/HomePage';
@@ -32,6 +34,7 @@ function ThemedToastContainer(props) {
 }
 
 function App() {
+  const location = useLocation();
   return (
     <AuthProvider>
       <ThemeProvider>
@@ -39,22 +42,25 @@ function App() {
           <Navbar />
           <main className="main-content">
             <Container className="py-4 px-md-4 fade-in">
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/anything" element={<Dashboard />} />
-                <Route path="/todo" element={<TodoPage />} />
-                <Route path="/todo/new" element={<NewTodoPage />} />
-                <Route path="/todo/edit/:id" element={<TodoPage />} />
-                <Route path="/weather" element={<WeatherPage />} />
-                <Route path="/weather/:country" element={<WeatherDetail />} />
-                <Route path="/crypto" element={<CryptoPage />} />
-                <Route path="/crypto/:symbol" element={<CryptoDetail />} />
-                <Route path="/football" element={<FootballPage />} />
-                <Route path="/football/competition/:id" element={<CompetitionDetail />} />
-                <Route path="/anime" element={<AnimePage />} />
-                <Route path="/anime/:id" element={<AnimeDetail />} />
-                <Route path="/feedback" element={<FeedbackPage />} />
-              </Routes>
+              <ErrorBoundary resetKey={location.pathname}>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/anything" element={<Dashboard />} />
+                  <Route path="/todo" element={<TodoPage />} />
+                  <Route path="/todo/new" element={<NewTodoPage />} />
+                  <Route path="/todo/edit/:id" element={<TodoPage />} />
+                  <Route path="/weather" element={<WeatherPage />} />
+                  <Route path="/weather/:country" element={<WeatherDetail />} />
+                  <Route path="/crypto" element={<CryptoPage />} />
+                  <Route path="/crypto/:symbol" element={<CryptoDetail />} />
+                  <Route path="/football" element={<FootballPage />} />
+                  <Route path="/football/competition/:id" element={<CompetitionDetail />} />
+                  <Route path="/football/team/:id" element={<TeamDetail />} />
+                  <Route path="/anime" element={<AnimePage />} />
+                  <Route path="/anime/:id" element={<AnimeDetail />} />
+                  <Route path="/feedback" element={<FeedbackPage />} />
+                </Routes>
+              </ErrorBoundary>
             </Container>
           </main>
           <ThemedToastContainer

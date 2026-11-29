@@ -139,7 +139,7 @@ export default function FootballPage() {
   };
   
   const handleTeamClick = (teamId) => {
-    navigate(`/team/${teamId}`);
+    navigate(`/football/team/${teamId}`);
   };
 
   return (
