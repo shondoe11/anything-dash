@@ -21,7 +21,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
 
     const refreshTasks = useCallback(async () => {
         setIsLoading(true);
-        toast.info('Fetching tasks...', {autoClose: false});
+        const loadingToast = toast.info('Fetching tasks...', {autoClose: false});
         try {
             const data = await fetchAirtableData(userRecordId, netlifyUser.email);
             const today = new Date().toISOString().split('T')[0];
@@ -50,13 +50,18 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
             console.error('fetch tasks FAIL ', error);
         } finally {
             setIsLoading(false); //~ always set loading state back false at end function
-            toast.dismiss(); //~ dismiss toast loading
+            toast.dismiss(loadingToast); //~ dismiss toast loading
         }
     }, [userRecordId, netlifyUser]);
 
     useEffect(() => {
         if (userRecordId) {
             refreshTasks();
+        } else {
+            //~ logged out: don't leave prev user's tasks in widget
+            setTasks([]);
+            setOverdueTasks([]);
+            setCompletedTasks([]);
         }
     }, [userRecordId, refreshTasks]); //~ fetch tasks on user login
 
@@ -71,7 +76,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
             return;
         }
         setIsLoading(true);
-        toast.info('Adding task...', {autoClose: false});
+        const loadingToast = toast.info('Adding task...', {autoClose: false});
         try {
             await postDataToAirtable(userRecordId, {
                 Tasks: newTask,
@@ -88,14 +93,14 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
             console.error('add task FAILED: ', error);
         } finally {
             setIsLoading(false);
-            toast.dismiss();
+            toast.dismiss(loadingToast);
         }
     };
 
     const handleEdit = async (id) => {
         if (!id) return;
         setIsLoading(true);
-        toast.info('Updating task...', {autoClose: false});
+        const loadingToast = toast.info('Updating task...', {autoClose: false});
         try {
             await editDataInAirtable(id, {
                 Tasks: editTask,
@@ -111,14 +116,14 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
             console.error('update task FAILED: ', error);
         } finally {
             setIsLoading(false);
-            toast.dismiss();
+            toast.dismiss(loadingToast);
         }
     };
 
     //& marking task done
     const handleDone = async (id) => {
         setIsLoading(true);
-        toast.info('Marking task as completed...', {autoClose: false});
+        const loadingToast = toast.info('Marking task as completed...', {autoClose: false});
         try {
             await editDataInAirtable(id, {Status: 'Completed'});
             await refreshTasks();
@@ -128,14 +133,14 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
             console.error('mark task complete FAILED: ', error);
         } finally {
             setIsLoading(false);
-            toast.dismiss();
+            toast.dismiss(loadingToast);
         }
     };
     
     //& mark completed task as incomplete
     const handleIncomplete = async (id) => {
         setIsLoading(true);
-        toast.info('Marking task as incomplete...', {autoClose: false});
+        const loadingToast = toast.info('Marking task as incomplete...', {autoClose: false});
         try {
             await editDataInAirtable(id, {Status: 'New'});
             await refreshTasks();
@@ -145,13 +150,13 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
             console.error('mark task incomplete FAILED: ', error);
         } finally {
             setIsLoading(false);
-            toast.dismiss();
+            toast.dismiss(loadingToast);
         }
     };
     
     const handleDelete = async (id) => {
         setIsLoading(true);
-        toast.info('Deleting task...', {autoClose: false});
+        const loadingToast = toast.info('Deleting task...', {autoClose: false});
         try {
             await deleteDataFromAirtable(id);
             await refreshTasks();
@@ -161,7 +166,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
             console.error('delete task FAILED: ', error);
         } finally {
             setIsLoading(false);
-            toast.dismiss();
+            toast.dismiss(loadingToast);
         }
     };
 
@@ -313,8 +318,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
                                                                     <Button 
                                                                         variant="outline-success" 
                                                                         size="sm"
-                                                                        className="rounded-circle d-flex align-items-center justify-content-center"
-                                                                        style={{width: '32px', height: '32px', padding: 0}}
+                                                                        className="rounded-circle d-flex align-items-center justify-content-center circle-btn"
                                                                         onClick={() => handleDone(task.id)} 
                                                                         disabled={isLoading}
                                                                         title="Mark as completed"
@@ -324,8 +328,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
                                                                     <Button 
                                                                         variant="outline-primary" 
                                                                         size="sm"
-                                                                        className="rounded-circle d-flex align-items-center justify-content-center"
-                                                                        style={{width: '32px', height: '32px', padding: 0}}
+                                                                        className="rounded-circle d-flex align-items-center justify-content-center circle-btn"
                                                                         onClick={() => {
                                                                             setEditTaskId(task.id);
                                                                             setEditTask(task.Tasks);
@@ -339,8 +342,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
                                                                     <Button 
                                                                         variant="outline-danger" 
                                                                         size="sm"
-                                                                        className="rounded-circle d-flex align-items-center justify-content-center"
-                                                                        style={{width: '32px', height: '32px', padding: 0}}
+                                                                        className="rounded-circle d-flex align-items-center justify-content-center circle-btn"
                                                                         onClick={() => handleDelete(task.id)} 
                                                                         disabled={isLoading}
                                                                         title="Delete task"
@@ -396,8 +398,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
                                                                 <Button 
                                                                     variant="outline-success" 
                                                                     size="sm"
-                                                                    className="rounded-circle d-flex align-items-center justify-content-center"
-                                                                    style={{width: '32px', height: '32px', padding: 0}}
+                                                                    className="rounded-circle d-flex align-items-center justify-content-center circle-btn"
                                                                     onClick={() => handleDone(task.id)} 
                                                                     disabled={isLoading}
                                                                     title="Mark as completed"
@@ -407,8 +408,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
                                                                 <Button 
                                                                     variant="outline-primary" 
                                                                     size="sm"
-                                                                    className="rounded-circle d-flex align-items-center justify-content-center"
-                                                                    style={{width: '32px', height: '32px', padding: 0}}
+                                                                    className="rounded-circle d-flex align-items-center justify-content-center circle-btn"
                                                                     onClick={() => {
                                                                         setEditTaskId(task.id);
                                                                         setEditTask(task.Tasks);
@@ -422,8 +422,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
                                                                 <Button 
                                                                     variant="outline-danger" 
                                                                     size="sm"
-                                                                    className="rounded-circle d-flex align-items-center justify-content-center"
-                                                                    style={{width: '32px', height: '32px', padding: 0}}
+                                                                    className="rounded-circle d-flex align-items-center justify-content-center circle-btn"
                                                                     onClick={() => handleDelete(task.id)} 
                                                                     disabled={isLoading}
                                                                     title="Delete task"
@@ -478,8 +477,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
                                                                 <Button 
                                                                     variant="outline-warning" 
                                                                     size="sm"
-                                                                    className="rounded-circle d-flex align-items-center justify-content-center"
-                                                                    style={{width: '32px', height: '32px', padding: 0}}
+                                                                    className="rounded-circle d-flex align-items-center justify-content-center circle-btn"
                                                                     onClick={() => handleIncomplete(task.id)} 
                                                                     disabled={isLoading}
                                                                     title="Mark as incomplete"
@@ -489,8 +487,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
                                                                 <Button 
                                                                     variant="outline-primary" 
                                                                     size="sm"
-                                                                    className="rounded-circle d-flex align-items-center justify-content-center"
-                                                                    style={{width: '32px', height: '32px', padding: 0}}
+                                                                    className="rounded-circle d-flex align-items-center justify-content-center circle-btn"
                                                                     onClick={() => {
                                                                         setEditTaskId(task.id);
                                                                         setEditTask(task.Tasks);
@@ -504,8 +501,7 @@ export default function TodoWidget({ expandedView: propExpandedView = false, sho
                                                                 <Button 
                                                                     variant="outline-danger" 
                                                                     size="sm"
-                                                                    className="rounded-circle d-flex align-items-center justify-content-center"
-                                                                    style={{width: '32px', height: '32px', padding: 0}}
+                                                                    className="rounded-circle d-flex align-items-center justify-content-center circle-btn"
                                                                     onClick={() => handleDelete(task.id)} 
                                                                     disabled={isLoading}
                                                                     title="Delete task"

@@ -19,7 +19,7 @@ export default function NewTaskPage() {
       return;
     }
     setIsLoading(true);
-    toast.info('Adding task...', { autoClose: false });
+    const loadingToast = toast.info('Adding task...', { autoClose: false });
     try {
       await postDataToAirtable(userRecordId, {
         Tasks: newTask,
@@ -35,7 +35,7 @@ export default function NewTaskPage() {
       console.error('add task FAILED:', error);
     } finally {
       setIsLoading(false);
-      toast.dismiss();
+      toast.dismiss(loadingToast);
     }
   };
 
