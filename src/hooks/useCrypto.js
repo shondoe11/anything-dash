@@ -13,6 +13,7 @@ export default function useCrypto(currency = 'sgd', initialPage = 1) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError(null); //~ clear last failure so new page/currency/search cn recover
     const handler = setTimeout(() => {
       fetchCoinGeckoData(currency, page, searchQuery)
         .then(data => { if (active) setCoins(data); })

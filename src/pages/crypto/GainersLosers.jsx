@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { Card, Table, Row, Col, Spinner, Form, ToastContainer, Toast } from 'react-bootstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTrophy, faArrowTrendDown } from '@fortawesome/free-solid-svg-icons';
+import { faTrophy, faArrowTrendUp, faArrowTrendDown } from '@fortawesome/free-solid-svg-icons';
 import { getMarketOverview } from '../../services/service';
 import useSupportedVsCurrencies from '../../hooks/useSupportedVsCurrencies';
 
@@ -19,6 +19,7 @@ export default function GainersLosers({ currency = 'usd' }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError(null); //~ clear last failure, else 1x 429 left card stuck on its err msg
     getMarketOverview(localCurrency, 100, 10)
       .then(({ gainers, losers }) => {
         if (active) {
@@ -88,7 +89,7 @@ export default function GainersLosers({ currency = 'usd' }) {
           <Row>
             <Col md={6}>
               <h6 className="text-success mb-3">
-                <FontAwesomeIcon icon={faArrowTrendDown} className="me-2" />
+                <FontAwesomeIcon icon={faArrowTrendUp} className="me-2" />
                 Top Gainers
               </h6>
               <Table hover responsive size="sm" className="rounded crypto-table">

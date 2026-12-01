@@ -166,7 +166,6 @@ export default function CryptoPage() {
                       error={error}
                       page={page}
                       setPage={setPage}
-                      pageToast={pageToast}
                       setPageToast={(toastData) => debouncedSetToast(toastData.message, toastData.variant)}
                       totalPages={totalPages}
                       formatLargeNumber={formatLargeNumber}

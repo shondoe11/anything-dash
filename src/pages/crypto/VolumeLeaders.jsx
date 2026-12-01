@@ -18,6 +18,7 @@ export default function VolumeLeaders({ currency = 'usd' }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError(null); //~ clear last failure, else 1x 429 left card stuck on its err msg
     getMarketOverview(localCurrency, 100, 10)
       .then(({ volume }) => {
         if (active) {

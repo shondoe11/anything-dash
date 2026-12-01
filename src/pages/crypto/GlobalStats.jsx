@@ -44,7 +44,7 @@ export default function GlobalStats({ currency, setCurrency, vsCurrencies }) {
       setToast({ show: true, variant: 'danger', message: `Currency ${currency.toUpperCase()} not supported, defaulting to USD` });
       setCurrency('usd');
     }
-  }, [currency]);
+  }, [currency, setCurrency]);
 
   if (loading) return <div className="text-center py-3"><Spinner /></div>;
   if (error || !data) return <Alert variant="danger">Failed to load global stats.</Alert>;

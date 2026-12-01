@@ -30,6 +30,18 @@ ChartJS.register(
   Filler
 );
 
+//& fixed palette (theme primary/secondary/success as rgb) so coin keeps its color between refetches
+const CHART_COLORS = ['67, 97, 238', '114, 9, 183', '56, 176, 0'];
+
+//& coingecko lists vs-currencies intl rejects (bits, sats, link...): fall back to plain num instead of throwing mid-render
+const createCurrencyFormatter = (currency, options) => {
+  try {
+    return new Intl.NumberFormat('en', { style: 'currency', currency: currency.toUpperCase(), ...options });
+  } catch {
+    return new Intl.NumberFormat('en', options);
+  }
+};
+
 export default function PriceHistoryChart({ currency = 'usd' }) {
   const [selectedCoins, setSelectedCoins] = useState(['bitcoin', 'ethereum', 'tether']);
   const [selectedDays, setSelectedDays] = useState(7);
@@ -72,16 +84,18 @@ export default function PriceHistoryChart({ currency = 'usd' }) {
           return;
         }
         
-        const chartDatasets = validResults.map((d, i) => {
-          const prices = d.prices || [];
+        //& map over unfiltered results so index i still lines up w selectedCoins[i]
+        const chartDatasets = results.map((d, i) => {
+          const prices = d?.prices || [];
           if (prices.length > 0) {
             const priceValues = prices.map(price => price[1]);
+            const color = CHART_COLORS[i % CHART_COLORS.length];
             
             return {
               label: `${selectedCoins[i].charAt(0).toUpperCase() + selectedCoins[i].slice(1)} Price`,
               data: priceValues,
-              borderColor: `rgb(${Math.floor(Math.random() * 256)}, ${Math.floor(Math.random() * 256)}, ${Math.floor(Math.random() * 256)})`,
-              backgroundColor: `rgba(${Math.floor(Math.random() * 256)}, ${Math.floor(Math.random() * 256)}, ${Math.floor(Math.random() * 256)}, 0.2)`,
+              borderColor: `rgb(${color})`,
+              backgroundColor: `rgba(${color}, 0.2)`,
               tension: 0.1,
               pointRadius: selectedDays === 1 ? 0 : 1,
               borderWidth: 2,
@@ -96,7 +110,8 @@ export default function PriceHistoryChart({ currency = 'usd' }) {
         }
         
         setChartData({
-          labels: validResults[0].prices.map(price => new Date(price[0]).toLocaleString()),
+          //~ take labels frm first coin that actually returned prices (first result can be empty)
+          labels: validResults.find(r => r.prices?.length).prices.map(price => new Date(price[0]).toLocaleString()),
           datasets: chartDatasets
         });
         setLastUpdated(new Date());
@@ -156,9 +171,7 @@ export default function PriceHistoryChart({ currency = 'usd' }) {
             let label = context.dataset.label || '';
             if (label) label += ': ';
             if (context.parsed.y !== null) {
-              label += new Intl.NumberFormat('en', { 
-                style: 'currency', 
-                currency: localCurrency.toUpperCase(),
+              label += createCurrencyFormatter(localCurrency, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 6
               }).format(context.parsed.y);
@@ -181,11 +194,7 @@ export default function PriceHistoryChart({ currency = 'usd' }) {
       y: {
         ticks: {
           callback: function(value) {
-            return new Intl.NumberFormat('en', { 
-              style: 'currency', 
-              currency: localCurrency.toUpperCase(),
-              notation: 'compact'
-            }).format(value);
+            return createCurrencyFormatter(localCurrency, { notation: 'compact' }).format(value);
           }
         }
       }

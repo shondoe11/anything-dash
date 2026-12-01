@@ -37,6 +37,7 @@ export default function CoinTickers({ currency = 'usd' }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError(null); //~ clear last failure so picking another coin can recover
     
     getCoinTickers(selectedCoin, 1)
       .then(data => { 

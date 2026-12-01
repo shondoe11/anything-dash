@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { Card, Row, Col, Form, Table, Spinner, ToastContainer, Toast } from 'react-bootstrap';
+import { Card, Row, Col, Form, Table, Spinner } from 'react-bootstrap';
 import ReactPaginate from 'react-paginate';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAnglesLeft, faAnglesRight, faEllipsis, faCoins } from '@fortawesome/free-solid-svg-icons';
@@ -16,7 +16,6 @@ export default function AllCoins({
   error,
   page,
   setPage,
-  pageToast,
   setPageToast,
   totalPages,
   formatLargeNumber,
@@ -158,11 +157,6 @@ export default function AllCoins({
             />
           </>
         )}
-        <ToastContainer position="top-end" className="p-3">
-          <Toast onClose={() => setPageToast((prev) => ({ ...prev, show: false }))} show={pageToast.show} bg={pageToast.variant} delay={3000} autohide>
-            <Toast.Body>{pageToast.message}</Toast.Body>
-          </Toast>
-        </ToastContainer>
       </Card.Body>
     </Card>
   );
@@ -180,7 +174,6 @@ AllCoins.propTypes = {
   error: PropTypes.any,
   page: PropTypes.number.isRequired,
   setPage: PropTypes.func.isRequired,
-  pageToast: PropTypes.shape({ show: PropTypes.bool, message: PropTypes.string, variant: PropTypes.string }).isRequired,
   setPageToast: PropTypes.func.isRequired,
   totalPages: PropTypes.number.isRequired,
   formatLargeNumber: PropTypes.func.isRequired,

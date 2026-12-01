@@ -88,6 +88,7 @@ export default function TokenPrices({ currency = 'usd' }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError(null); //~ clear last failure so switching platform/currency cn recover
     
     const addresses = tokenAddressesByPlatform[selectedPlatform] || {};
     

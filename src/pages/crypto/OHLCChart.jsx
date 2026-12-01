@@ -144,6 +144,7 @@ function OHLCChart({ currency = 'usd' }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError(null); //~ clear last failure so picking another coin/period cn recover
     if (selectedCoins.length === 0) {
       setChartData(null);
       setLoading(false);
