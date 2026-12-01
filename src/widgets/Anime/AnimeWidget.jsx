@@ -17,7 +17,7 @@ export default function AnimeWidget({ refreshTodoList = () => {} }) {
     useEffect(() => {
         const fetchData = async () => {
             setIsLoading(true);
-            toast.info('Fetching anime...', {autoClose: false});
+            const loadingToast = toast.info('Fetching anime...', {autoClose: false});
             try {
                 const data = await fetchAnimeData();
                 const topAiringAnime = data.data.slice(0, 50); //~ top 50 entries
@@ -28,7 +28,7 @@ export default function AnimeWidget({ refreshTodoList = () => {} }) {
                 console.error('fetchAnimeData FAILED: ', error);
             } finally {
                 setIsLoading(false);
-                toast.dismiss();
+                toast.dismiss(loadingToast);
             }
         };
         fetchData();
@@ -36,8 +36,8 @@ export default function AnimeWidget({ refreshTodoList = () => {} }) {
 
     const handleAddToTodo = async (anime) => {
         if (!userRecordId) { login(); return; }
+        const loadingToast = toast.info('Adding to Todo list...', { autoClose: false });
         try {
-            toast.info('Adding to Todo list...', { autoClose: false });
             const newTask = `Watch ${anime.title_english || anime.title}`;
             await postDataToAirtable(userRecordId, {
                 Tasks: newTask,
@@ -52,7 +52,7 @@ export default function AnimeWidget({ refreshTodoList = () => {} }) {
             toast.error('Failed to add task to Todo list. Please try again.');
             console.error('Add to Todo failed: ', error);
         } finally {
-            toast.dismiss();
+            toast.dismiss(loadingToast);
         }
     };
     

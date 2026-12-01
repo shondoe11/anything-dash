@@ -40,7 +40,7 @@ export default function FootballWidget() {
         if (userRecordId && !prefLoaded) return;
         const fetchData = async () => {
             setIsLoading(true);
-            toast.info('Fetching football data...', {autoClose: false});
+            const loadingToast = toast.info('Fetching football data...', {autoClose: false});
             try {
                 const data = await fetchFootballData(selectCompe);
                 if (!data.standings || data.standings.length === 0) {
@@ -58,7 +58,7 @@ export default function FootballWidget() {
                 console.error('fetch football data FAILED: ', error)
             } finally {
                 setIsLoading(false);
-                toast.dismiss();
+                toast.dismiss(loadingToast);
             }
         };
         fetchData();
@@ -79,6 +79,7 @@ export default function FootballWidget() {
                     }
                 }
             })
+            .catch(err => console.error('load football prefs failed:', err))
             .finally(() => setPrefLoaded(true));
     }, [userRecordId]);
 
@@ -109,7 +110,7 @@ export default function FootballWidget() {
     return (
         <>
             <Card className="border-0 shadow-sm mb-4 widget-card h-100 overflow-auto">
-                <Card.Header className="d-flex justify-content-between align-items-center py-3 px-4" style={{background: 'linear-gradient(45deg, var(--primary), var(--secondary))', border: 'none'}}>
+                <Card.Header className="d-flex justify-content-between align-items-center py-3 px-4 gradient-header">
                     <div className="d-flex align-items-center">
                         <FaFutbol className="text-white me-2 widget-icon" size={20} />
                         <h5 className="mb-0 text-white fw-bold">Football Standings</h5>

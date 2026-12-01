@@ -15,27 +15,30 @@ import { toast } from 'react-toastify';
 
 const ResponsiveGrid = WidthProvider(Responsive);
 
+//^ static config lives at module scope: stable references, so effects that read them no need extra deps
+const defaultLayout = [
+  { i: 'weather',  x: 0,  y: 0,  w: 12, h: 11 },
+  { i: 'todo',     x: 0,  y: 14, w: 12, h: 15 },
+  { i: 'crypto',   x: 0,  y: 28, w: 12, h: 22 },
+  { i: 'football', x: 0,  y: 42, w: 12, h: 18 },
+  { i: 'anime',    x: 0,  y: 56, w: 12, h: 20 },
+];
+const widgetKeys = ['weather','todo','crypto','football','anime'];
+const iconMap = { weather: FaCloudSunRain, todo: FaTasks, crypto: FaCoins, football: FaFutbol, anime: FaTv };
+//& hand out copies so grid can never mutate shared defaults
+const cloneDefaultLayout = () => defaultLayout.map(item => ({ ...item }));
+
 export default function Dashboard() {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  const defaultLayout = [
-    { i: 'weather',  x: 0,  y: 0,  w: 12, h: 11 },
-    { i: 'todo',     x: 0,  y: 14, w: 12, h: 15 },
-    { i: 'crypto',   x: 0,  y: 28, w: 12, h: 22 },
-    { i: 'football', x: 0,  y: 42, w: 12, h: 18 },
-    { i: 'anime',    x: 0,  y: 56, w: 12, h: 20 },
-  ];
-
   const { userRecordId, isReady, login } = useAuth();
-  const [layout, setLayout] = useState(defaultLayout);
+  const [layout, setLayout] = useState(cloneDefaultLayout);
   //& widget visibility state
-  const widgetKeys = ['weather','todo','crypto','football','anime'];
-  const iconMap = { weather: FaCloudSunRain, todo: FaTasks, crypto: FaCoins, football: FaFutbol, anime: FaTv };
   const [visibleWidgets, setVisibleWidgets] = useState(widgetKeys);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (isReady && userRecordId) {
+      //~ failed fetch/corrupt saved json now keeps default layout (was unhandled rejection)
       fetchLayout(userRecordId).then(saved => {
         if (saved) {
           const parsed = JSON.parse(saved);
@@ -46,7 +49,7 @@ export default function Dashboard() {
           setLayout(adjusted);
           setVisibleWidgets(adjusted.map(item => item.i));
         }
-      });
+      }).catch(error => console.error('load layout failed:', error));
     }
   }, [isReady, userRecordId]);
 
@@ -76,7 +79,7 @@ export default function Dashboard() {
 
   //& reset to original default layout & widget state
   const resetLayout = async () => {
-    setLayout(defaultLayout);
+    setLayout(cloneDefaultLayout());
     setVisibleWidgets(widgetKeys);
     try {
       if (userRecordId) await saveLayout(userRecordId, JSON.stringify(defaultLayout));

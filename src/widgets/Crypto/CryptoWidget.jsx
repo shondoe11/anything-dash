@@ -24,7 +24,7 @@ export default function CryptoWidget() {
     useEffect(() => {
         const fetchData = async () => {
             setIsLoading(true);
-            toast.info('Fetching cryptocurrency data...', {autoclose: false});
+            const loadingToast = toast.info('Fetching cryptocurrency data...', {autoClose: false});
             try {
                 const data = await fetchCoinGeckoData(currency, currentPage + 1); //~ add 1 (convert to 1-based indexing)
                 setCryptoData(data);
@@ -35,7 +35,7 @@ export default function CryptoWidget() {
                 console.error('fetch crypto data FAILED: ', error);
             } finally {
                 setIsLoading(false);
-                toast.dismiss();
+                toast.dismiss(loadingToast);
             }
         };
         if (userRecordId && !prefLoaded) return;  //~ wait fr prefs to load
@@ -59,6 +59,7 @@ export default function CryptoWidget() {
                     setPrefCurrency(saved);
                 }
             })
+            .catch(err => console.error('load crypto prefs failed:', err))
             .finally(() => setPrefLoaded(true));
     }, [userRecordId]);
 
@@ -73,7 +74,7 @@ export default function CryptoWidget() {
             return;
         }
         setIsLoading(true);
-        toast.info('Searching for coin...', {autoClose: false});
+        const loadingToast = toast.info('Searching for coin...', {autoClose: false});
         try {
             const data = await fetchCoinGeckoData(currency, 1, searchQuery);
             setCryptoData(data);
@@ -83,7 +84,7 @@ export default function CryptoWidget() {
             console.error('search coin FAILED: ', error);
         } finally {
             setIsLoading(false);
-            toast.dismiss();
+            toast.dismiss(loadingToast);
         }
     };
 
@@ -147,7 +148,8 @@ export default function CryptoWidget() {
     };
 
     const formatPercentChange = (p) => {
-        return `${p.toFixed(2)}`;
+        //~ coingecko returns null for coins w/o 24h data: calling toFixed on it crashed whole widget
+        return p == null ? '0.00' : `${p.toFixed(2)}`;
     }
 
     return (
