@@ -301,7 +301,7 @@ export default function AnimePage() {
                                 placeholder="Enter anime title..." 
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                               />
                               <Button variant="primary" onClick={handleSearch}>
                                 <FontAwesomeIcon icon={faSearch} />

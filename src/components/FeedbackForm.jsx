@@ -52,7 +52,7 @@ export default function FeedbackForm() {
   return (
     <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
       {({ isSubmitting, values, setFieldValue }) => (
-        <Form as={RBForm}>
+        <Form>
           <Row>
             <Col md={6} className="mb-3">
               <RBForm.Group controlId="name">

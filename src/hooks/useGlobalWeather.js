@@ -68,7 +68,8 @@ export default function useGlobalWeather(city, options = {}) {
             const d = new Date(); d.setDate(d.getDate() - (i + 1));
             return d.toISOString().split('T')[0];
           });
-          const hist = await Promise.all(dates.map(dt => fetchHistoricalWeatherData(debouncedCity, dt)));
+          //~ history optional: 1 failed day (/ func being unreachable) must not fail whole page
+          const hist = await Promise.all(dates.map(dt => fetchHistoricalWeatherData(debouncedCity, dt).catch(() => null)));
           if (!cancelled) setHistory(hist.filter(r => r?.forecast?.forecastday?.length));
         }
         //~ alerts
