@@ -39,3 +39,6 @@ config.env
 /bruno/
 # Local Netlify folder
 .netlify
+
+# AI monitoring
+AGENTS.md

@@ -1140,3 +1140,67 @@ p, span, a, label {
     max-width: 100% !important;
   }
 }
+
+/* dark mode: native form controls (date picker icon, select popups) follow theme.
+   scoped to ctrls on purpose: color-scheme on body would give netlify id iframe an opaque backdrop */
+.dark-mode input,
+.dark-mode select,
+.dark-mode textarea {
+  color-scheme: dark;
+}
+
+/* dark mode: light chevron on selects (bootstrap's default is dark-on-dark here) */
+.dark-mode .form-select {
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+/* dark mode: modal/alert close button was dark-on-dark */
+.dark-mode .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* dark mode: scrollbar track/thumb no longer glow light grey on dark pages */
+.dark-mode ::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+.dark-mode ::-webkit-scrollbar-thumb {
+  background-color: var(--gray-700);
+}
+
+.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--gray-600);
+}
+
+/* same for pg scrollbar, which belongs to <html> (kept as separate rules so browsers w/o :has just skip them) */
+:root:has(body.dark-mode)::-webkit-scrollbar-track {
+  background: #1e1e1e;
+}
+
+:root:has(body.dark-mode)::-webkit-scrollbar-thumb {
+  background-color: var(--gray-700);
+}
+
+/* respect os "reduce motion" setting: no hover lifts, entrance fades / smooth scrolling */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .fade-in,
+  .slide-up,
+  .dark-mode .app-wrapper,
+  .dark-mode .main-content {
+    animation: none;
+  }
+
+  .card:hover,
+  .widget-card:hover,
+  .btn-primary:hover,
+  .btn-primary:focus,
+  .btn-secondary:hover,
+  .btn-secondary:focus,
+  .navbar-brand-transition:hover {
+    transform: none;
+  }
+}
