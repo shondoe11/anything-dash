@@ -712,8 +712,11 @@ export const fetchCompetitionScorers = async (compeId = 'PL', limit = 10) => {
 
 //^ Anime API
 
+//& tenrai serves jikan v4 response format (jikan's public api shut down on 1 oct 2026). every anime request uses this 1 constant, switching provider again = one-line change
+const animeApiBaseUrl = 'https://api.tenrai.org/v1';
+
 export const fetchAnimeData = async () => {
-    const url = `https://api.jikan.moe/v4/top/anime?filter=airing`
+    const url = `${animeApiBaseUrl}/top/anime?filter=airing`
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -721,7 +724,7 @@ export const fetchAnimeData = async () => {
 
 //& fetch anime details by id
 export const fetchAnimeById = async (id) => {
-    const url = `https://api.jikan.moe/v4/anime/${id}/full`;
+    const url = `${animeApiBaseUrl}/anime/${id}/full`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -752,7 +755,7 @@ export const searchAnime = async (
     if (orderBy) params.append('order_by', orderBy);
     if (sort) params.append('sort', sort);
 
-    const url = `https://api.jikan.moe/v4/anime?${params.toString()}`;
+    const url = `${animeApiBaseUrl}/anime?${params.toString()}`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -769,7 +772,7 @@ export const fetchSeasonalAnime = async (year = new Date().getFullYear(), season
         else season = 'fall';
     }
     
-    const url = `https://api.jikan.moe/v4/seasons/${year}/${season}`;
+    const url = `${animeApiBaseUrl}/seasons/${year}/${season}`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -777,7 +780,7 @@ export const fetchSeasonalAnime = async (year = new Date().getFullYear(), season
 
 //& fetch anime reccos
 export const fetchAnimeRecommendations = async () => {
-    const url = `https://api.jikan.moe/v4/recommendations/anime`;
+    const url = `${animeApiBaseUrl}/recommendations/anime`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -785,7 +788,7 @@ export const fetchAnimeRecommendations = async () => {
 
 //& fetch anime reviews
 export const fetchAnimeReviews = async (id, page = 1) => {
-    const url = `https://api.jikan.moe/v4/anime/${id}/reviews?page=${page}`;
+    const url = `${animeApiBaseUrl}/anime/${id}/reviews?page=${page}`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -793,7 +796,7 @@ export const fetchAnimeReviews = async (id, page = 1) => {
 
 //& fetch anime chars
 export const fetchAnimeCharacters = async (id) => {
-    const url = `https://api.jikan.moe/v4/anime/${id}/characters`;
+    const url = `${animeApiBaseUrl}/anime/${id}/characters`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -801,7 +804,7 @@ export const fetchAnimeCharacters = async (id) => {
 
 //& fetch anime staff
 export const fetchAnimeStaff = async (id) => {
-    const url = `https://api.jikan.moe/v4/anime/${id}/staff`;
+    const url = `${animeApiBaseUrl}/anime/${id}/staff`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -809,7 +812,7 @@ export const fetchAnimeStaff = async (id) => {
 
 //& fetch anime eps
 export const fetchAnimeEpisodes = async (id) => {
-    const url = `https://api.jikan.moe/v4/anime/${id}/episodes`;
+    const url = `${animeApiBaseUrl}/anime/${id}/episodes`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -817,7 +820,7 @@ export const fetchAnimeEpisodes = async (id) => {
 
 //& fetch anime stats
 export const fetchAnimeStats = async (id) => {
-    const url = `https://api.jikan.moe/v4/anime/${id}/statistics`;
+    const url = `${animeApiBaseUrl}/anime/${id}/statistics`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
@@ -825,7 +828,7 @@ export const fetchAnimeStats = async (id) => {
 
 //& fetch anime genres
 export const fetchAnimeGenres = async () => {
-    const url = `https://api.jikan.moe/v4/genres/anime`;
+    const url = `${animeApiBaseUrl}/genres/anime`;
     const response = await fetch(url);
     const data = await response.json();
     return data;
