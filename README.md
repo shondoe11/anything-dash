@@ -349,7 +349,7 @@ All assets used in this project are credited to their respective original source
 - [NEA Weather](https://www.nea.gov.sg/weather) - Singapore weather forecast
 - [CoinGecko](https://www.coingecko.com/) - Cryptocurrency prices
 - [Football-Data API](https://www.football-data.org/) - Football fixtures & standings
-- [Jikan API](https://jikan.moe/) - Anime recommendations
+- [Tenrai API](https://tenrai.org/) - Anime recommendations (replaced from Jikan API, discontinued Oct 2026*)
 - [Lyrics.ovh](https://lyricsovh.docs.apiary.io/) - Song lyrics
 
 ### Tools & Resources
